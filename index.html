@@ -1,0 +1,616 @@
+<!doctype html>
+<html lang="ko">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover,maximum-scale=1,user-scalable=no" />
+  <title>FutureME+ v4.3</title>
+  <link rel="stylesheet" href="styles.css" />
+</head>
+<body>
+  <div class="app">
+    <!-- Top Bar -->
+    <header class="topbar">
+      <div class="brand">
+        <div class="logo">FutureME+</div>
+        <div class="sub" id="subTitle">Dashboard</div>
+      </div>
+
+      <div class="topActions">
+        <button class="iconBtn" id="btnHomeTop" title="홈">🏠</button>
+        <button class="iconBtn" id="btnSearch" title="검색">🔎</button>
+        <button class="iconBtn" id="btnSettings" title="설정">⚙️</button>
+      </div>
+    </header>
+
+    <!-- Screens -->
+    <main>
+      <!-- HOME / DASHBOARD -->
+      <section class="screen active" id="screenHome">
+        <div class="card">
+          <div class="cardTitle">홈 대시보드</div>
+
+          <div class="grid2">
+            <div class="kpi">
+              <div class="kLabel">오늘</div>
+              <div class="kValue" id="homeDate">-</div>
+              <div class="kSub" id="homeWeekday">-</div>
+            </div>
+            <div class="kpi">
+              <div class="kLabel">현재 시간</div>
+              <div class="kValue" id="homeTime">-</div>
+              <div class="kSub" id="homeSec">-</div>
+            </div>
+          </div>
+
+          <div class="grid2">
+            <div class="kpi">
+              <div class="kLabel">현재 일정</div>
+              <div class="kValue" id="homeNowTitle">없음</div>
+              <div class="kSub" id="homeNowRange">-</div>
+            </div>
+            <div class="kpi">
+              <div class="kLabel">다음 일정</div>
+              <div class="kValue" id="homeNextTitle">없음</div>
+              <div class="kSub" id="homeNextRange">-</div>
+            </div>
+          </div>
+
+          <div class="btnRow">
+            <button class="btn primary" id="btnGoTimetable">시간표</button>
+            <button class="btn blue" id="btnGoCalendar">캘린더</button>
+            <button class="btn orange" id="btnGoSummary">하루 요약</button>
+            <button class="btn purple" id="btnGoSelf">자기 관리</button>
+          </div>
+
+          <div class="note">
+            * “시간표” 누르면 <b>오늘 요일</b> 시간표가 바로 열림.
+          </div>
+        </div>
+
+        <div class="card">
+          <div class="cardTitle rowBetween">
+            <span>진행률</span>
+            <span class="muted small">설정에서 월/년 표시 토글</span>
+          </div>
+
+          <div class="progressBlock">
+            <div class="rowBetween">
+              <b>하루 진행률</b>
+              <span class="muted" id="pDayText">-</span>
+            </div>
+            <div class="barTrack"><div class="barFill day" id="pDayFill"></div></div>
+          </div>
+
+          <div class="progressBlock" id="pMonthBlock" style="display:none">
+            <div class="rowBetween">
+              <b>한달 진행률</b>
+              <span class="muted" id="pMonthText">-</span>
+            </div>
+            <div class="barTrack"><div class="barFill month" id="pMonthFill"></div></div>
+          </div>
+
+          <div class="progressBlock" id="pYearBlock" style="display:none">
+            <div class="rowBetween">
+              <b>일년 진행률</b>
+              <span class="muted" id="pYearText">-</span>
+            </div>
+            <div class="barTrack"><div class="barFill year" id="pYearFill"></div></div>
+          </div>
+        </div>
+
+        <div class="card">
+          <div class="cardTitle rowBetween">
+            <span>현재 목표</span>
+            <button class="btn tiny blue" id="btnSaveGoal">저장</button>
+          </div>
+          <textarea id="goalInput" placeholder="예) 이번 주 목표: 수학 3회독 / 영어 단어 200개 / 11시 취침"></textarea>
+          <div class="saved" id="goalSaved" style="display:none">✅ 저장됨</div>
+        </div>
+
+        <!-- ✅ 목표 아래: 오늘 할 일 -->
+        <div class="card">
+          <div class="cardTitle rowBetween">
+            <span>오늘 할 일</span>
+            <span class="muted small" id="todoSub">-</span>
+          </div>
+
+          <div id="todoList" class="todoList"></div>
+          <div class="todoEmpty muted" id="todoEmpty" style="display:none">오늘 할 일 없음.</div>
+
+          <div class="todoDoneMsg" id="todoDoneMsg" style="display:none">오늘 할 일 모두 완료! 🎉</div>
+
+          <div class="note">
+            * 시간표 일정 추가/수정에서 “오늘 할 일로 표시”를 켜면 여기에 뜸.
+          </div>
+        </div>
+      </section>
+
+      
+      <!-- SUMMARY -->
+      <section class="screen" id="screenSummary">
+        <div class="card">
+          <div class="cardTitle rowBetween">
+            <span>하루 요약</span>
+            <span class="muted small" id="summaryMeta">-</span>
+          </div>
+
+          <div class="summaryEmpty" id="summaryEmpty">
+            <button class="btn primary bigCenter" id="btnMakeSummary">AI코치에게 하루 요약 맡기기</button>
+            <div class="note" style="margin-top:10px">* 오늘 시간표 + 캘린더(세부내용) 기준으로 자동 요약해줌.</div>
+          </div>
+
+          <div class="summaryWrap" id="summaryWrap" style="display:none">
+            <div class="summaryGrid">
+              <div class="qCard" id="sumTL"></div>
+              <div class="qCard" id="sumTR"></div>
+              <div class="qCard" id="sumBL"></div>
+              <div class="qCard" id="sumBR"></div>
+            </div>
+
+            <div class="btnRow" style="margin-top:12px">
+              <button class="btn ghost" id="btnReSummary">요약 다시 요청하기</button>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- SELF MANAGEMENT -->
+      <section class="screen" id="screenSelf">
+        <div class="card">
+          <div class="cardTitle">자기 관리</div>
+          <div class="note">AI가 네 시간표를 보고 질문하고, 추천 루틴/시간표까지 만들어줘.</div>
+
+          <div class="selfGrid">
+            <div class="selfCard">
+              <div class="selfTitle">🤖 AI 코칭</div>
+              <div class="muted small">10개 이하 질문/답변 → 현재 상태 + 추천 주간 시간표</div>
+              <div class="btnRow" style="margin-top:10px">
+                <button class="btn primary" id="btnOpenCoach">AI 코칭 시작</button>
+              </div>
+            </div>
+
+            <div class="selfCard">
+              <div class="selfTitle">✅ 할 일 배치 코치</div>
+              <div class="muted small">해야 할 일을 쓰면, 시간표 기반으로 “언제 하는 게 좋은지” 결론부터 딱 알려줌</div>
+              <div class="btnRow" style="margin-top:10px">
+                <button class="btn orange" id="btnOpenTaskCoach">할 일 코치 열기</button>
+                <button class="btn ghost" id="btnOpenTaskList">할 일 목록</button>
+              </div>
+            </div>
+          </div>
+        </div>
+      </section>
+<!-- TIMETABLE -->
+      <section class="screen" id="screenTimetable">
+        <div class="card">
+          <div class="cardTitle rowBetween">
+            <span>시간표</span>
+            <div class="chip" id="ttModeChip">원형</div>
+          </div>
+
+          <div class="days" id="daysRow"></div>
+
+          <div class="toolbar">
+            <div class="left">
+              <button class="btn2" id="btnCopyWeek">코드 복사</button>
+              <button class="btn2" id="btnImportWeek">코드 입력</button>
+              <button class="btn2" id="btnCopyDay">요일 복사</button>
+              <button class="btn2" id="btnPasteDay">요일 붙여넣기</button>
+            </div>
+            <div class="right">
+              <button class="btn2" id="btnTodoOnly">할 일만</button>
+              <button class="btn2 green" id="btnPresets">프리셋</button>
+            </div>
+          </div>
+
+          <div class="center">
+            <svg id="clock" viewBox="-170 -170 340 340"></svg>
+          </div>
+
+          <div id="tableView" style="display:none">
+            <div class="tableHeader">
+              <b id="tableTitle">-</b>
+              <span class="muted" id="tableSub">-</span>
+            </div>
+            <div class="tList" id="tList"></div>
+          </div>
+
+          <div class="note">
+            * <b>현재 시간대</b>는 자동으로 하이라이트됨(오늘 요일일 때만).
+            <br>* “할 일만”을 켜면 <b>오늘 할 일 표시된 일정</b>만 보여.
+          </div>
+        </div>
+      </section>
+
+      <!-- CALENDAR -->
+      <section class="screen" id="screenCalendar">
+        <div class="card">
+          <div class="cardTitle rowBetween">
+            <span>캘린더</span>
+            <span class="muted small">날짜당 이벤트 1개</span>
+          </div>
+
+          <div class="calTop">
+            <button class="btn2" id="calPrev">◀</button>
+            <div class="calTitle" id="calTitle">-</div>
+            <button class="btn2" id="calNext">▶</button>
+          </div>
+
+          <div class="calGrid" id="calGrid"></div>
+
+          <div class="hr"></div>
+
+          <div class="cardTitle">선택한 날짜</div>
+          <div class="note" id="calSelectedText">날짜를 눌러줘</div>
+
+          <div class="eventCard" id="eventCard">
+            <div class="rowBetween">
+              <b id="eventTitle">이벤트 없음.</b>
+              <span class="eventDot" id="eventDot"></span>
+            </div>
+            <div class="muted" id="eventDesc">-</div>
+
+            <div class="btnRow">
+              <button class="btn primary" id="btnEventAddOrEdit">이벤트 추가</button>
+              <button class="btn red" id="btnEventDelete" style="display:none">삭제</button>
+            </div>
+          </div>
+
+          <div class="note">
+            * 오늘 날짜는 별도 하이라이트됨.
+          </div>
+        </div>
+      </section>
+    </main>
+  </div>
+
+  <!-- SETTINGS MODAL -->
+  <div class="modal" id="modalSettings">
+    <div class="box">
+      <div class="modalTitle rowBetween">
+        <b>설정</b>
+        <button class="iconBtn closeBtn" id="btnCloseSettings">✕</button>
+      </div>
+
+      <div class="hr"></div>
+
+      <div class="sectionTitle">테마</div>
+      <div class="settingRow">
+        <div class="settingLeft">
+          <div class="toggle" data-toggle="themeLight"><div class="knob"></div></div>
+          <div class="settingText">
+            <b>화이트 모드</b>
+            <span class="muted">활성화하면 밝은 테마로 변경</span>
+          </div>
+        </div>
+        <button class="helpBtn" data-help="themeLight">?</button>
+      </div>
+
+      <div class="sectionTitle">진행률 표시</div>
+      <div class="settingRow">
+        <div class="settingLeft">
+          <div class="toggle" data-toggle="showMonth"><div class="knob"></div></div>
+          <div class="settingText">
+            <b>한달 진행률 표시</b>
+            <span class="muted">홈에 월 진행률 바 표시</span>
+          </div>
+        </div>
+        <button class="helpBtn" data-help="showMonth">?</button>
+      </div>
+
+      <div class="settingRow">
+        <div class="settingLeft">
+          <div class="toggle" data-toggle="showYear"><div class="knob"></div></div>
+          <div class="settingText">
+            <b>일년 진행률 표시</b>
+            <span class="muted">홈에 연 진행률 바 표시</span>
+          </div>
+        </div>
+        <button class="helpBtn" data-help="showYear">?</button>
+      </div>
+
+      <div class="sectionTitle">시간표 보기 설정</div>
+      <div class="settingRow">
+        <div class="settingLeft">
+          <div class="toggle" data-toggle="full30"><div class="knob"></div></div>
+          <div class="settingText">
+            <b>30분 보기(전체)</b>
+            <span class="muted">시간표를 30분 단위로 쪼개서 표시</span>
+          </div>
+        </div>
+        <button class="helpBtn" data-help="full30">?</button>
+      </div>
+
+      <div class="settingRow">
+        <div class="settingLeft">
+          <div class="toggle" data-toggle="tableView"><div class="knob"></div></div>
+          <div class="settingText">
+            <b>표 보기</b>
+            <span class="muted">원형 대신 리스트로 표시</span>
+          </div>
+        </div>
+        <button class="helpBtn" data-help="tableView">?</button>
+      </div>
+
+      <div class="sectionTitle">시간표 코드</div>
+      <div class="note">
+        * 로그인 대신 “코드로 내보내기/불러오기” 방식.
+      </div>
+
+      <div class="btnRow">
+        <button class="btn ghost" id="btnExportFromSettings">주간 코드 복사</button>
+        <button class="btn ghost" id="btnImportFromSettings">주간 코드 입력</button>
+      </div>
+
+      <div class="hr"></div>
+
+      <div class="btnRow">
+        <button class="btn primary" id="btnSaveSettings">닫기</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- HELP MODAL -->
+  <div class="modal" id="modalHelp">
+    <div class="box">
+      <div class="modalTitle rowBetween">
+        <b id="helpTitle">도움말</b>
+        <button class="iconBtn closeBtn" id="btnCloseHelp">✕</button>
+      </div>
+      <div class="hr"></div>
+      <div class="helpBody muted" id="helpBody">-</div>
+      <div class="btnRow" style="margin-top:12px">
+        <button class="btn primary" id="btnHelpOk">확인</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- SEARCH MODAL -->
+  <div class="modal" id="modalSearch">
+    <div class="box">
+      <div class="modalTitle rowBetween">
+        <b>통합 검색</b>
+        <button class="iconBtn closeBtn" id="btnCloseSearch">✕</button>
+      </div>
+
+      <input id="searchInput" placeholder="예: 학원, 기말고사, 수학, 운동…" />
+
+      <div class="searchTabs">
+        <div class="chip2" id="searchChip">시간표 + 캘린더</div>
+        <div class="muted small" id="searchCount">-</div>
+      </div>
+
+      <div class="searchResults" id="searchResults"></div>
+      <div class="muted" id="searchEmpty" style="display:none; margin-top:10px;">검색 결과 없음.</div>
+
+      <div class="note">
+        * 결과를 누르면 해당 화면으로 <b>바로 이동</b> + 1.5초 하이라이트됨.
+      </div>
+    </div>
+  </div>
+
+  <!-- SCHEDULE MODAL -->
+  <div class="modal" id="modalSchedule">
+    <div class="box">
+      <div class="modalTitle rowBetween">
+        <b id="schedTitle">-</b>
+        <button class="iconBtn closeBtn" id="btnCloseSched">✕</button>
+      </div>
+
+      <input id="inputTitle" placeholder="일정 이름(필수)" />
+      <textarea id="inputMemo" placeholder="세부내용(선택)"></textarea>
+
+      <div class="sectionTitle">색상 선택</div>
+      <div class="palette" id="palette"></div>
+
+      <div class="hr"></div>
+
+      <div class="sectionTitle">범위 일정 (한 번에 채우기)</div>
+      <div class="muted small">시작~끝을 고르면 그 범위를 한 번에 채움</div>
+      <div class="row2" style="margin-top:8px">
+        <select id="rangeStart"></select>
+        <select id="rangeEnd"></select>
+      </div>
+
+      <div class="hr"></div>
+
+      <div class="sectionTitle">오늘 할 일</div>
+      <div class="settingRow tight">
+        <div class="settingLeft">
+          <div class="toggle" data-toggle="todoOn"><div class="knob"></div></div>
+          <div class="settingText">
+            <b>오늘 할 일로 표시</b>
+            <span class="muted">홈 대시보드 “오늘 할 일”에 표시됨</span>
+          </div>
+        </div>
+      </div>
+
+      <div class="btnRow">
+        <button class="btn ghost" id="btnCancelSched">취소</button>
+        <button class="btn red" id="btnDeleteSched" style="display:none">삭제</button>
+        <button class="btn primary" id="btnSaveSched">저장</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- PRESETS MODAL -->
+  <div class="modal" id="modalPresets">
+    <div class="box">
+      <div class="modalTitle rowBetween">
+        <b>프리셋 (주간 시간표)</b>
+        <button class="iconBtn closeBtn" id="btnClosePresets">✕</button>
+      </div>
+      <div class="note">
+        * 1~5번까지 저장 가능. (예: 학교/방학/명절/친구)
+      </div>
+
+      <div id="presetList"></div>
+
+      <div class="hr"></div>
+
+      <div class="note">
+        * 친구 시간표 코드를 받아서 빈 프리셋에 “코드 입력”하면, 그 프리셋을 불러와서 친구 시간표도 볼 수 있음.
+      </div>
+    </div>
+  </div>
+
+  <!-- EVENT MODAL -->
+  <div class="modal" id="modalEvent">
+    <div class="box">
+      <div class="modalTitle rowBetween">
+        <b id="eventModalTitle">이벤트 추가</b>
+        <button class="iconBtn closeBtn" id="btnCloseEvent">✕</button>
+      </div>
+
+      <div class="note" id="eventModalDate">-</div>
+
+      <input id="eventInputTitle" placeholder="제목(필수) 예: 기말고사" />
+      <textarea id="eventInputDesc" placeholder="설명(선택) 예: 수학, 국어"></textarea>
+
+      <div class="sectionTitle">색상</div>
+      <div class="palette" id="eventPalette"></div>
+
+      <div class="btnRow">
+        <button class="btn ghost" id="btnEventCancel">취소</button>
+        <button class="btn primary" id="btnEventSave">저장</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- FUTURE MODAL -->
+  <div class="modal" id="modalFuture">
+    <div class="box">
+      <div class="modalTitle rowBetween">
+        <b>미래 메시지 작성</b>
+        <button class="iconBtn closeBtn" id="btnCloseFuture">✕</button>
+      </div>
+
+      <div class="row2">
+        <input type="date" id="futureDate" />
+        <input type="time" id="futureTime" />
+      </div>
+
+      <textarea id="futureText" placeholder="미래의 나에게 한마디"></textarea>
+
+      <div class="btnRow">
+        <button class="btn ghost" id="btnFutureClose2">닫기</button>
+        <button class="btn red" id="btnFutureClear">전체삭제</button>
+        <button class="btn primary" id="btnFutureSave">저장</button>
+      </div>
+
+      <div class="note" id="futureListText">-</div>
+    </div>
+  </div>
+
+  <!-- ✅ TODO VIEW (홈에서 보기만) -->
+  <div class="modal" id="modalTodoView">
+    <div class="box">
+      <div class="modalTitle rowBetween">
+        <b>오늘 할 일</b>
+        <button class="iconBtn closeBtn" id="btnCloseTodoView">✕</button>
+      </div>
+
+      <div class="hr"></div>
+
+      <div class="sectionTitle">제목</div>
+      <div class="note" id="tvTitle">-</div>
+
+      <div class="sectionTitle">시간</div>
+      <div class="note" id="tvTime">-</div>
+
+      <div class="sectionTitle">세부내용</div>
+      <div class="note" id="tvMemo">-</div>
+
+      <div class="hr"></div>
+      <div class="note"><b>수정은 시간표에서 해줘.</b></div>
+
+      <div class="btnRow" style="margin-top:12px">
+        <button class="btn primary" id="btnTodoViewOk">확인</button>
+      </div>
+    </div>
+  </div>
+
+  
+  <!-- SUMMARY / SELF MODALS -->
+  <div class="modal" id="modalCoach">
+    <div class="box big">
+      <div class="modalTitle rowBetween">
+        <b>AI 코칭</b>
+        <button class="iconBtn closeBtn" id="btnCloseCoach">✕</button>
+      </div>
+
+      <div class="coachChat" id="coachChat"></div>
+
+      <div class="coachComposer">
+        <input id="coachInput" placeholder="답변 입력..." />
+        <button class="btn2 green" id="btnCoachSend">보내기</button>
+      </div>
+
+      <div class="hr"></div>
+
+      <div class="btnRow" id="coachActions" style="display:none">
+        <button class="btn ghost" id="btnCoachRestart">처음부터 다시</button>
+        <button class="btn primary" id="btnCoachSavePreset">추천 시간표 프리셋 저장하기</button>
+      </div>
+
+      <div class="note" id="coachHint">* 질문은 최대 10개 이하로 끝나게 만들었어.</div>
+    </div>
+  </div>
+
+  <div class="modal" id="modalAIPresetSave">
+    <div class="box">
+      <div class="modalTitle rowBetween">
+        <b>프리셋에 저장</b>
+        <button class="iconBtn closeBtn" id="btnCloseAIPresetSave">✕</button>
+      </div>
+      <div class="note" id="aiPresetDesc">AI 추천 주간 시간표를 1~5번 프리셋 중 하나에 저장해.</div>
+      <div id="aiPresetList"></div>
+    </div>
+  </div>
+
+  <div class="modal" id="modalTaskCoach">
+    <div class="box">
+      <div class="modalTitle rowBetween">
+        <b>할 일 배치 코치</b>
+        <button class="iconBtn closeBtn" id="btnCloseTaskCoach">✕</button>
+      </div>
+
+      <div class="sectionTitle">해야 할 일 (구체적으로)</div>
+      <input id="taskTitle" placeholder="예) ㅇㅇ문제집 30p 풀기 / ㅁㅁ동영상 1개 보기" />
+
+      <div class="sectionTitle" style="margin-top:10px">특징</div>
+      <div class="chipWrap" id="taskTraits">
+        <button class="chip2" data-trait="online">온라인 가능</button>
+        <button class="chip2" data-trait="offline">오프라인만</button>
+        <button class="chip2" data-trait="home">집에서만</button>
+        <button class="chip2" data-trait="school">학교에서도 가능</button>
+        <button class="chip2" data-trait="onepm">1시에만 가능</button>
+        <button class="chip2" data-trait="short">짧게 쪼개서 가능</button>
+      </div>
+
+      <div class="btnRow" style="margin-top:12px">
+        <button class="btn primary" id="btnAnalyzeTask">작성하기</button>
+        <button class="btn ghost" id="btnSaveTaskPlan" style="display:none">목록에 저장</button>
+      </div>
+
+      <div class="hr"></div>
+      <div class="aiPanel" id="taskResult">여기에 AI가 결론을 써줄게.</div>
+    </div>
+  </div>
+
+  <div class="modal" id="modalTaskList">
+    <div class="box">
+      <div class="modalTitle rowBetween">
+        <b>할 일 목록</b>
+        <button class="iconBtn closeBtn" id="btnCloseTaskList">✕</button>
+      </div>
+      <div id="taskList"></div>
+      <div class="note" id="taskListEmpty" style="display:none">아직 저장된 할 일이 없어.</div>
+    </div>
+  </div>
+
+  <div id="toast"></div>
+
+  <script src="app.js"></script>
+</body>
+</html>
